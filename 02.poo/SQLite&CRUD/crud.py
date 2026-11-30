@@ -149,9 +149,9 @@ def excluir_pessoa() -> bool:
                 print("[AVISO] Nenhuma pessoa cadastrada.")
                 return True
 
-            print(f"\n" + "=" * 45)
+            print("\n" + "=" * 45)
             print(f"{'CÓD':<6} {'NOME':<28} {'ALTURA':>8}")
-            print(f"-" * 45)
+            print("-" * 45)
 
             vcod, vnome, valtura = primeiro
             print(f"{vcod:<6} {vnome:<28} {valtura:>8}m")
@@ -159,19 +159,30 @@ def excluir_pessoa() -> bool:
             for vcod, vnome, valtura in cursor:
                 print(f"{vcod:<6} {vnome:<28} {valtura:>8}m")
 
-            print(f"=" * 45)
+            print("=" * 45)
 
             cod_excluir = input("Digite o código da pessoa que deseja excluir: ").strip()
             if not cod_excluir.isdigit():
                 print("[ERRO] Código inválido!")
                 return False
 
-            cursor.execute("DELETE FROM pessoas WHERE cod = ?", (cod_excluir,))
-            if cursor.rowcount == 0:
+            # Busca o nome antes de excluir para confirmar e validar se o código existe
+            cursor.execute("SELECT nome FROM pessoas WHERE cod = ?", (cod_excluir,))
+            pessoa = cursor.fetchone()
+
+            if not pessoa:
                 print(f"[AVISO] Nenhuma pessoa encontrada com o código {cod_excluir}.")
                 return True
 
-            print(f"[INFO] Pessoa com código {cod_excluir} excluída com sucesso.")
+            nome_pessoa = pessoa[0]
+            confirmacao = input(f"Tem certeza que deseja excluir '{nome_pessoa}' (Cód: {cod_excluir})? [S/N]: ").strip().upper()
+
+            if confirmacao != "S":
+                print("[INFO] Operação cancelada pelo usuário.")
+                return True
+
+            cursor.execute("DELETE FROM pessoas WHERE cod = ?", (cod_excluir,))
+            print(f"[INFO] Pessoa '{nome_pessoa}' (código {cod_excluir}) excluída com sucesso.")
             return True
 
     except sqlite3.Error as erro:
